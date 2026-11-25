@@ -39,7 +39,7 @@ void ObjectDetection::Detect()
 
 std::vector<cv::Mat> ObjectDetection::GetFrames(int frameQuant)
 {
-    cv::VideoCapture cam(0);
+    cv::VideoCapture cam(1);
     std::vector<cv::Mat> capturedFrames;
 
     if (!cam.isOpened())
@@ -75,6 +75,7 @@ std::vector<cv::Mat> ObjectDetection::GetFrames(int frameQuant)
 
 void ObjectDetection::frameProcessing()
 {
+    std::vector<Detection> detections;
     for (const cv::Mat& frame : frames)
     {
         cv::Mat rgb;
@@ -118,21 +119,46 @@ void ObjectDetection::frameProcessing()
             continue;
         }
 
-        DecodeFrame(output);
+        detections = DecodeFrame(output , frames[0].size());
+        NonMaxSupp(detections);
+
     }
 }
 
-// ObjectDetection.cpp
-std::vector<Detection> ObjectDetection::DecodeFrame(const ncnn::Mat& output,
-                                                    const cv::Size& frameSize)
+std::vector<ObjectDetection::Detection> ObjectDetection::NonMaxSupp(std::vector<Detection> detections)
 {
-    constexpr int   INPUT_SIZE     = 320;   // must match the export size
+    std::vector<cv::Rect> boxes;
+    std::vector<float> scores;
+    std::vector<int> classIds;
+    std::vector<Detection> FinalDetections;
+
+    for (const auto& det : detections) {
+        boxes.push_back(det.box);
+        scores.push_back(det.score);
+        classIds.push_back(det.classId);
+    }
+
+    std::vector<int> indices;
+    cv::dnn::NMSBoxes(boxes, scores, 0.4f, 0.45f, indices);
+
+    for (int i : indices) {
+        cv::Rect finalBox = boxes[i];
+        float finalScore = scores[i];
+        int finalClassId = classIds[i];
+        FinalDetections.push_back({finalBox, finalClassId, finalScore});
+    }
+    return FinalDetections;
+}
+
+std::vector<ObjectDetection::Detection> ObjectDetection::DecodeFrame(const ncnn::Mat &output, const cv::Size &frameSize)
+{
+    constexpr int   INPUT_SIZE     = 320;
     constexpr int   NUM_CLASSES    = 80;
     constexpr float CONF_THRESHOLD = 0.4f;
 
     std::vector<Detection> detections;
 
-    if (output.h != 4 + NUM_CLASSES)        // expect 84 rows; wrong layout otherwise
+    if (output.h != 4 + NUM_CLASSES)
     {
         std::cerr << "Unexpected output shape: " << output.w << " x " << output.h << std::endl;
         return detections;
@@ -144,7 +170,6 @@ std::vector<Detection> ObjectDetection::DecodeFrame(const ncnn::Mat& output,
 
     for (int i = 0; i < output.w; i++)
     {
-        // best class for this candidate
         float bestScore = 0.f;
         int   bestClass = -1;
         for (int j = 4; j < 4 + NUM_CLASSES; j++)
@@ -159,13 +184,11 @@ std::vector<Detection> ObjectDetection::DecodeFrame(const ncnn::Mat& output,
         if (bestScore < CONF_THRESHOLD)
             continue;
 
-        // center format (in 320x320 input pixels)
         float cx = output.row(0)[i];
         float cy = output.row(1)[i];
         float w  = output.row(2)[i];
         float h  = output.row(3)[i];
 
-        // to top-left corner, then scale to the original frame
         float x = (cx - w / 2.f) * scaleX;
         float y = (cy - h / 2.f) * scaleY;
 
@@ -180,3 +203,4 @@ std::vector<Detection> ObjectDetection::DecodeFrame(const ncnn::Mat& output,
 
     return detections;
 }
+

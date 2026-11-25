@@ -16,11 +16,13 @@ private:
         int      classId; // index into CLASS_NAMES
         float    score;   // confidence, 0..1
     };
+
+    void frameProcessing();
+    std::vector<Detection> NonMaxSupp(std::vector<Detection> x);
     std::vector<cv::Mat> frames ;
     std::vector<cv::Mat> GetFrames(int FrameQuant);
-    void frameProcessing();
-    std::vector<Detection> DecodeFrame(const ncnn::Mat& output,
-                                                        const cv::Size& frameSize);
+    std::vector<Detection> DecodeFrame(const ncnn::Mat& output,const cv::Size& frameSize);
+
     ncnn::Net Model;
 
     const float mean[3] = {0.f, 0.f, 0.f};
