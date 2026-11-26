@@ -25,6 +25,9 @@ add_executable(Bebot_Companion_robot
         main.cpp
         Pi/Vision/ObjectDetection.h
         Pi/Vision/ObjectDetection.cpp
+        Pi/brain/OllamaBrain.cpp
+        Pi/brain/OllamaBrain.h
+        ollama-hpp/ollama.hpp
 )
 
 target_link_libraries(Bebot_Companion_robot
@@ -33,4 +36,7 @@ target_link_libraries(Bebot_Companion_robot
         OpenMP::OpenMP_CXX
         ${OpenCV_LIBS}
 )
-
+target_include_directories(Bebot_Companion_robot
+        PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/ollama-hpp
+)

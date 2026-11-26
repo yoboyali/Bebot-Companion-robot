@@ -1,4 +1,4 @@
-YolloModels
-yolo
-opencv2
+/yolo
 /opencv2.framework
+/ollama-hpp
+/YoloModels

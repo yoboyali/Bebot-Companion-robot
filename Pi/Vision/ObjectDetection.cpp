@@ -4,7 +4,7 @@
 ObjectDetection::ObjectDetection()
 {
     const std::string modelPath =
-        "/Users/alihamdy/Bebot Companion robot/YolloModels/";
+        "/Users/alihamdy/Bebot Companion robot/YoloModels/";
 
     int paramResult = Model.load_param(
         (modelPath + "model.ncnn.param").c_str()
@@ -23,17 +23,19 @@ ObjectDetection::ObjectDetection()
 ObjectDetection::~ObjectDetection() = default;
 
 
-void ObjectDetection::Detect()
+std::string ObjectDetection::Detect()
 {
     frames = GetFrames(100);
-
     if (frames.empty())
     {
         std::cerr << "No frames captured." << std::endl;
-        return;
+        return NULL;
     }
     frameProcessing();
-    Draw();
+    //Draw();
+    return CLASS_NAMES[x[0].classId];
+
+
 }
 
 

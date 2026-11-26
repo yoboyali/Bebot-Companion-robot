@@ -52,7 +52,7 @@ private:
         "hair drier", "toothbrush"
     };
 public:
-    void Detect();
+    std::string Detect();
     ObjectDetection();
     ~ObjectDetection();
 
