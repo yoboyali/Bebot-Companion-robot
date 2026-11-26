@@ -18,12 +18,15 @@ private:
     };
 
     void frameProcessing();
+    void Draw();
     std::vector<Detection> NonMaxSupp(std::vector<Detection> x);
     std::vector<cv::Mat> frames ;
     std::vector<cv::Mat> GetFrames(int FrameQuant);
     std::vector<Detection> DecodeFrame(const ncnn::Mat& output,const cv::Size& frameSize);
 
     ncnn::Net Model;
+
+    std::vector<Detection> x;
 
     const float mean[3] = {0.f, 0.f, 0.f};
     const float norm[3] = {

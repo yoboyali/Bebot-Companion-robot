@@ -25,21 +25,21 @@ ObjectDetection::~ObjectDetection() = default;
 
 void ObjectDetection::Detect()
 {
-    frames = GetFrames(5);
+    frames = GetFrames(100);
 
     if (frames.empty())
     {
         std::cerr << "No frames captured." << std::endl;
         return;
     }
-
     frameProcessing();
+    Draw();
 }
 
 
 std::vector<cv::Mat> ObjectDetection::GetFrames(int frameQuant)
 {
-    cv::VideoCapture cam(1);
+    cv::VideoCapture cam(0);
     std::vector<cv::Mat> capturedFrames;
 
     if (!cam.isOpened())
@@ -58,8 +58,8 @@ std::vector<cv::Mat> ObjectDetection::GetFrames(int frameQuant)
 
         cv::flip(frame, frame, 1);
 
-        cv::imshow("Webcam", frame);
-        cv::waitKey(1);
+      //  cv::imshow("Webcam", frame);
+       // cv::waitKey(1);
 
         capturedFrames.push_back(frame);
     }
@@ -123,6 +123,25 @@ void ObjectDetection::frameProcessing()
         NonMaxSupp(detections);
 
     }
+
+
+}
+
+void ObjectDetection::Draw()
+{
+    if (x.empty()) {
+        std::cout<<"Detections empty"<<std::endl;
+    }
+    for (int i = 0 ; i < frames.size() ; i++) {
+        for (int j = 0 ; j < x.size() ; j++) {
+            cv::rectangle(frames[i] , x[j].box , cv::Scalar(0.0 , 0.0 , 255.0) , 3.0 );
+            cv::putText(frames[i] , CLASS_NAMES[x[j].classId] , {x[j].box.x - 10 , x[j].box.y} ,cv::FONT_HERSHEY_SIMPLEX | cv::FONT_ITALIC, 1.2 , cv::Scalar(0.0 , 0.0 , 0.0) ,2);
+        }
+        cv::imshow("Frame" , frames[i]);
+        cv::waitKey(1);
+    }
+    cv::destroyAllWindows();
+    cv::waitKey(1);
 }
 
 std::vector<ObjectDetection::Detection> ObjectDetection::NonMaxSupp(std::vector<Detection> detections)
@@ -147,6 +166,7 @@ std::vector<ObjectDetection::Detection> ObjectDetection::NonMaxSupp(std::vector<
         int finalClassId = classIds[i];
         FinalDetections.push_back({finalBox, finalClassId, finalScore});
     }
+    x = FinalDetections;
     return FinalDetections;
 }
 
