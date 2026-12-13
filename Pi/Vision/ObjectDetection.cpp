@@ -3,8 +3,8 @@
 
 ObjectDetection::ObjectDetection()
 {
-    const std::string modelPath =
-        "/Users/alihamdy/Bebot Companion robot/YoloModels/";
+    const std::string modelPath = MODEL_DIR;
+
 
     int paramResult = Model.load_param(
         (modelPath + "model.ncnn.param").c_str()

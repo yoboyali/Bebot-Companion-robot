@@ -34,4 +34,10 @@ target_link_libraries(Bebot_Companion_robot
         ncnn
         OpenMP::OpenMP_CXX
         ${OpenCV_LIBS}
+
+
 )
+target_compile_definitions(Bebot_Companion_robot PRIVATE
+        MODEL_DIR="${CMAKE_CURRENT_SOURCE_DIR}/YoloModels/"
+)
+
