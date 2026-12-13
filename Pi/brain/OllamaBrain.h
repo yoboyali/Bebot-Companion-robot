@@ -10,6 +10,7 @@
 class OllamaBrain {
 public:
     std::string Talk_About_Object(std::string object);
+    std::string Reply(std::string input);
 };
 
 

@@ -16,9 +16,11 @@ int main()
             std::string obj = object_detection.Detect();
             model.Talk_About_Object(obj);
         }
-
         if (Input == "q") {
             break;
+        }
+        else {
+            model.Reply(Input);
         }
     }
 }
